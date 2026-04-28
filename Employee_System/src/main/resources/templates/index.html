@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-width: 200px;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .actions {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .search-box {
+            flex: 2;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .filter-box {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-box select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .view-options {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .view-options .btn {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .employee-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .employee-table th,
+        .employee-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .employee-table th {
+            background: #f8f9fa;
+            font-weight: 700;
+            color: #333;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .employee-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            margin: 20px;
+            border-radius: 8px;
+            animation: slideDown 0.5s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        
+        .badge-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .current-view {
+            background: #e7f3ff;
+            padding: 10px 20px;
+            margin: 0 20px 20px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 14px;
+            color: #0066cc;
+        }
+        
+        @media (max-width: 768px) {
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .view-options {
+                justify-content: center;
+            }
+            
+            .employee-table {
+                font-size: 12px;
+            }
+            
+            .employee-table th,
+            .employee-table td {
+                padding: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Employee Management System</h1>
+            <p>Manage your workforce efficiently and effectively</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card" onclick="window.location.href='/employees'">
+                <div class="stat-number" th:text="${activeCount}">0</div>
+                <div class="stat-label">✅ Active Employees</div>
+            </div>
+            <div class="stat-card" onclick="window.location.href='/employees/inactive'">
+                <div class="stat-number" th:text="${inactiveCount}">0</div>
+                <div class="stat-label">❌ Inactive Employees</div>
+            </div>
+            <div class="stat-card" onclick="window.location.href='/employees/all'">
+                <div class="stat-number" th:text="${activeCount + inactiveCount}">0</div>
+                <div class="stat-label">📋 Total Employees</div>
+            </div>
+        </div>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+        <div class="actions">
+            <div class="search-box">
+                <form action="/employees/search" method="get" style="display: flex; gap: 10px; width: 100%;">
+                    <input type="text" name="keyword" placeholder="🔍 Search by name, email, or department..." th:value="${keyword}">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a href="/employees" class="btn btn-secondary">Reset</a>
+                </form>
+            </div>
+            
+            <div class="filter-box">
+                <form action="/employees/filter" method="get" style="display: flex; gap: 10px; width: 100%;">
+                    <select name="department">
+                        <option value="">📁 All Departments</option>
+                        <option value="IT" th:selected="${selectedDepartment == 'IT'}">💻 IT</option>
+                        <option value="HR" th:selected="${selectedDepartment == 'HR'}">👥 HR</option>
+                        <option value="Finance" th:selected="${selectedDepartment == 'Finance'}">💰 Finance</option>
+                        <option value="Marketing" th:selected="${selectedDepartment == 'Marketing'}">📢 Marketing</option>
+                        <option value="Sales" th:selected="${selectedDepartment == 'Sales'}">🤝 Sales</option>
+                        <option value="Operations" th:selected="${selectedDepartment == 'Operations'}">⚙️ Operations</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+            
+            <div class="view-options">
+                <a href="/employees" class="btn btn-info">✅ Active</a>
+                <a href="/employees/inactive" class="btn btn-warning">⭕ Inactive</a>
+                <a href="/employees/all" class="btn btn-secondary">📋 All</a>
+            </div>
+            
+            <a href="/employees/showNewEmployeeForm" class="btn btn-success">➕ Add New Employee</a>
+        </div>
+        
+        <!-- Current View Indicator - Fixed null handling -->
+        <div th:if="${showAll != null and showAll}" class="current-view">
+            📋 Showing ALL employees (Active + Inactive)
+        </div>
+        <div th:if="${showInactive != null and showInactive}" class="current-view">
+            ⭕ Showing INACTIVE employees only
+        </div>
+        <div th:if="${(showAll == null or not showAll) and (showInactive == null or not showInactive)}" class="current-view">
+            ✅ Showing ACTIVE employees only
+        </div>
+        
+        <table class="employee-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Salary</th>
+                    <th>Joining Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="employee : ${employees}">
+                    <td th:text="${employee.id}">1</td>
+                    <td>
+                        <strong th:text="${employee.firstName + ' ' + employee.lastName}">John Doe</strong>
+                    </td>
+                    <td th:text="${employee.email}">john@example.com</td>
+                    <td th:text="${employee.phoneNumber}">+1234567890</td>
+                    <td th:text="${employee.department}">IT</td>
+                    <td>$<span th:text="${#numbers.formatDecimal(employee.salary, 1, 2)}">50,000.00</span></td>
+                    <td th:text="${employee.joiningDate}">2024-01-01</td>
+                    <td>
+                        <span th:if="${employee.isActive}" class="badge badge-active">✅ Active</span>
+                        <span th:unless="${employee.isActive}" class="badge badge-inactive">❌ Inactive</span>
+                    </td>
+                    <td class="action-buttons">
+                        <a th:href="@{/employees/view/{id}(id=${employee.id})}" class="btn btn-info btn-sm">👁️ View</a>
+                        <a th:href="@{/employees/showFormForUpdate/{id}(id=${employee.id})}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                        
+                        <!-- Show different buttons based on employee status -->
+                        <th:block th:if="${employee.isActive}">
+                            <a th:href="@{/employees/deleteEmployee/{id}(id=${employee.id})}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('⚠️ Are you sure you want to deactivate this employee? They will be moved to inactive list.')">
+                                📤 Deactivate
+                            </a>
+                        </th:block>
+                        
+                        <th:block th:unless="${employee.isActive}">
+                            <a th:href="@{/employees/restoreEmployee/{id}(id=${employee.id})}" 
+                               class="btn btn-success btn-sm"
+                               onclick="return confirm('✅ Restore this employee? They will become active again.')">
+                                🔄 Restore
+                            </a>
+                            <a th:href="@{/employees/permanentDelete/{id}(id=${employee.id})}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('⚠️ PERMANENTLY DELETE this employee? This action cannot be undone!')">
+                                🗑️ Permanent Delete
+                            </a>
+                        </th:block>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(employees)}">
+                    <td colspan="9" class="empty-state">
+                        <div>
+                            <div style="font-size: 48px; margin-bottom: 20px;">📭</div>
+                            <h3>No employees found</h3>
+                            <p style="margin-top: 10px;">Click the "Add New Employee" button to get started</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.display = 'none';
+            });
+        }, 5000);
+        
+        // Add click handlers for stat cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.style.cursor = 'pointer';
+        });
+    </script>
+</body>
+</html>

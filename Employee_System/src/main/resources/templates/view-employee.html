@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Details - Employee Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .employee-avatar {
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 48px;
+        }
+        
+        .employee-details {
+            padding: 40px;
+        }
+        
+        .detail-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .detail-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .detail-item:hover {
+            transform: translateX(5px);
+            background: #e9ecef;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        
+        .badge-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            margin: 20px;
+            border-radius: 8px;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .employee-details {
+                padding: 20px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+        }
+        
+        .contact-info {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="employee-avatar">
+                👤
+            </div>
+            <h1 th:text="${employee.firstName + ' ' + employee.lastName}">John Doe</h1>
+            <p th:text="${employee.email}">john.doe@company.com</p>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+        <div class="employee-details">
+            <div class="detail-section">
+                <div class="section-title">📋 Personal Information</div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Employee ID</div>
+                        <div class="detail-value" th:text="'EMP-' + ${employee.id}">EMP-001</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Full Name</div>
+                        <div class="detail-value" th:text="${employee.firstName + ' ' + employee.lastName}">John Doe</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Email Address</div>
+                        <div class="detail-value" th:text="${employee.email}">john@example.com</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Phone Number</div>
+                        <div class="detail-value" th:text="${employee.phoneNumber}">+1234567890</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="section-title">🏢 Professional Information</div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Department</div>
+                        <div class="detail-value" th:text="${employee.department}">Information Technology</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Annual Salary</div>
+                        <div class="detail-value">
+                            $<span th:text="${#numbers.formatDecimal(employee.salary, 1, 2)}">50,000.00</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Joining Date</div>
+                        <div class="detail-value" th:text="${employee.joiningDate}">2024-01-15</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Employment Status</div>
+                        <div class="detail-value">
+                            <span th:if="${employee.isActive}" class="badge badge-active">✅ Active</span>
+                            <span th:unless="${employee.isActive}" class="badge badge-inactive">❌ Inactive</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${employee.address}" class="detail-section">
+                <div class="section-title">📍 Address Information</div>
+                <div class="detail-item">
+                    <div class="detail-label">Address</div>
+                    <div class="detail-value" th:text="${employee.address}">123 Main St, City, State 12345</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <a th:href="@{/employees/showFormForUpdate/{id}(id=${employee.id})}" class="btn btn-warning">
+                ✏️ Edit Employee
+            </a>
+            <a th:href="@{/employees/deleteEmployee/{id}(id=${employee.id})}" 
+               class="btn btn-danger"
+               onclick="return confirm('⚠️ Are you sure you want to delete this employee? This action cannot be undone!')">
+                🗑️ Delete Employee
+            </a>
+            <a href="/employees" class="btn btn-secondary">
+                📋 Back to List
+            </a>
+        </div>
+    </div>
+</body>
+</html>
